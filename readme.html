@@ -1,0 +1,894 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Customer Personality Analysis - Segmentação de Clientes</title>
+    
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #e9ecef 100%);
+            color: #2c3e50;
+            line-height: 1.6;
+        }
+        
+        /* Header */
+        .hero {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            color: white;
+            padding: 60px 20px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 320"><path fill="rgba(255,255,255,0.05)" d="M0,96L48,112C96,128,192,160,288,160C384,160,480,128,576,122.7C672,117,768,139,864,154.7C960,171,1056,181,1152,165.3C1248,149,1344,107,1392,85.3L1440,64L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,672,320,576,320C480,320,384,320,288,320C192,320,96,320,48,320L0,320Z"></path></svg>') no-repeat bottom;
+            background-size: cover;
+            opacity: 0.3;
+        }
+        
+        .hero h1 {
+            font-size: 3rem;
+            margin-bottom: 20px;
+            font-weight: 800;
+            letter-spacing: -1px;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .hero h1 i {
+            margin-right: 15px;
+            color: #f39c12;
+        }
+        
+        .hero p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+            max-width: 800px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .hero-badges {
+            margin-top: 30px;
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .badge {
+            background: rgba(255,255,255,0.2);
+            backdrop-filter: blur(10px);
+            padding: 8px 20px;
+            border-radius: 50px;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+        
+        .badge i {
+            margin-right: 8px;
+        }
+        
+        /* Container */
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 40px 30px;
+        }
+        
+        /* Cards */
+        .card {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.08);
+            margin-bottom: 35px;
+            overflow: hidden;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 50px rgba(0,0,0,0.12);
+        }
+        
+        .card-header {
+            background: linear-gradient(135deg, #2c3e50, #34495e);
+            color: white;
+            padding: 20px 30px;
+            font-size: 1.4rem;
+            font-weight: 700;
+        }
+        
+        .card-header i {
+            margin-right: 12px;
+            color: #f39c12;
+        }
+        
+        .card-body {
+            padding: 25px 30px;
+        }
+        
+        /* Grid Layout */
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 25px;
+        }
+        
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 25px;
+        }
+        
+        .grid-4 {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+        }
+        
+        @media (max-width: 1200px) {
+            .grid-3, .grid-4 { grid-template-columns: repeat(2, 1fr); }
+        }
+        
+        @media (max-width: 768px) {
+            .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+            .hero h1 { font-size: 2rem; }
+            .container { padding: 20px; }
+        }
+        
+        /* KPI Cards */
+        .kpi-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 15px;
+            padding: 20px;
+            color: white;
+            text-align: center;
+            transition: transform 0.3s ease;
+        }
+        
+        .kpi-card:hover {
+            transform: translateY(-3px);
+        }
+        
+        .kpi-card:nth-child(1) { background: linear-gradient(135deg, #667eea, #764ba2); }
+        .kpi-card:nth-child(2) { background: linear-gradient(135deg, #f093fb, #f5576c); }
+        .kpi-card:nth-child(3) { background: linear-gradient(135deg, #4facfe, #00f2fe); }
+        .kpi-card:nth-child(4) { background: linear-gradient(135deg, #43e97b, #38f9d7); }
+        
+        .kpi-value {
+            font-size: 2.5rem;
+            font-weight: 800;
+            margin: 10px 0;
+        }
+        
+        .kpi-label {
+            font-size: 0.85rem;
+            opacity: 0.9;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        /* Perfil Clusters */
+        .cluster-card {
+            border-radius: 15px;
+            overflow: hidden;
+            height: 100%;
+        }
+        
+        .cluster-premium {
+            background: linear-gradient(135deg, #1e3c72, #2a5298);
+            color: white;
+        }
+        
+        .cluster-moderado {
+            background: linear-gradient(135deg, #11998e, #38ef7d);
+            color: white;
+        }
+        
+        .cluster-economico {
+            background: linear-gradient(135deg, #ee0979, #ff6a00);
+            color: white;
+        }
+        
+        .cluster-header {
+            padding: 20px;
+            text-align: center;
+            border-bottom: 1px solid rgba(255,255,255,0.2);
+        }
+        
+        .cluster-header h3 {
+            font-size: 1.5rem;
+            margin: 10px 0;
+        }
+        
+        .cluster-icon {
+            font-size: 3rem;
+        }
+        
+        .cluster-body {
+            padding: 20px;
+        }
+        
+        .cluster-stat {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 12px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid rgba(255,255,255,0.15);
+        }
+        
+        .cluster-stat-label {
+            font-weight: 500;
+            opacity: 0.9;
+        }
+        
+        .cluster-stat-value {
+            font-weight: 700;
+            font-size: 1.1rem;
+        }
+        
+        /* Tabelas */
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        .data-table th {
+            background: #34495e;
+            color: white;
+            padding: 12px;
+            text-align: center;
+            font-weight: 600;
+        }
+        
+        .data-table td {
+            padding: 10px 12px;
+            text-align: center;
+            border-bottom: 1px solid #ecf0f1;
+        }
+        
+        .data-table tr:hover {
+            background: #f8f9fa;
+        }
+        
+        /* Métricas Comparativas */
+        .metric-comparison {
+            display: flex;
+            justify-content: space-around;
+            text-align: center;
+        }
+        
+        .metric-item {
+            flex: 1;
+            padding: 15px;
+        }
+        
+        .metric-value {
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: #2c3e50;
+        }
+        
+        .metric-label {
+            font-size: 0.8rem;
+            color: #7f8c8d;
+            margin-top: 5px;
+        }
+        
+        .best {
+            background: #d4edda;
+            border-radius: 10px;
+            position: relative;
+        }
+        
+        .best::before {
+            content: "🏆 MELHOR";
+            position: absolute;
+            top: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #28a745;
+            color: white;
+            font-size: 0.7rem;
+            padding: 2px 10px;
+            border-radius: 20px;
+            white-space: nowrap;
+        }
+        
+        /* Progress Bar */
+        .progress-bar-container {
+            background: #ecf0f1;
+            border-radius: 10px;
+            overflow: hidden;
+            margin: 10px 0;
+        }
+        
+        .progress-bar {
+            height: 8px;
+            border-radius: 10px;
+            transition: width 1s ease;
+        }
+        
+        .progress-bar.premium { background: #2a5298; width: 32%; }
+        .progress-bar.moderado { background: #11998e; width: 38%; }
+        .progress-bar.economico { background: #ee0979; width: 30%; }
+        
+        /* Recomendações */
+        .recommendation-card {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 20px;
+            border-left: 4px solid;
+            margin-bottom: 15px;
+        }
+        
+        .recommendation-card.premium { border-left-color: #2a5298; }
+        .recommendation-card.moderado { border-left-color: #11998e; }
+        .recommendation-card.economico { border-left-color: #ee0979; }
+        
+        .recommendation-title {
+            font-weight: 700;
+            font-size: 1.1rem;
+            margin-bottom: 10px;
+        }
+        
+        .recommendation-list {
+            list-style: none;
+            padding-left: 0;
+        }
+        
+        .recommendation-list li {
+            padding: 5px 0;
+            padding-left: 20px;
+            position: relative;
+        }
+        
+        .recommendation-list li:before {
+            content: "✓";
+            position: absolute;
+            left: 0;
+            color: #28a745;
+            font-weight: bold;
+        }
+        
+        /* Footer */
+        .footer {
+            background: #1a1a2e;
+            color: white;
+            text-align: center;
+            padding: 40px;
+            margin-top: 40px;
+        }
+        
+        .footer a {
+            color: #f39c12;
+            text-decoration: none;
+        }
+        
+        /* Animations */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .animate {
+            animation: fadeInUp 0.6s ease forwards;
+        }
+        
+        /* Tooltips */
+        .tooltip-custom {
+            position: relative;
+            cursor: help;
+            border-bottom: 1px dashed #999;
+        }
+        
+        .tooltip-custom:hover:after {
+            content: attr(data-tooltip);
+            position: absolute;
+            bottom: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #2c3e50;
+            color: white;
+            padding: 5px 10px;
+            border-radius: 5px;
+            font-size: 0.8rem;
+            white-space: nowrap;
+            z-index: 100;
+        }
+        
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 10px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: #2c3e50;
+            border-radius: 5px;
+        }
+        
+        /* Code blocks */
+        pre {
+            background: #2c3e50;
+            color: #ecf0f1;
+            padding: 15px;
+            border-radius: 10px;
+            overflow-x: auto;
+            font-size: 0.85rem;
+        }
+        
+        code {
+            font-family: 'Courier New', monospace;
+        }
+        
+        hr {
+            margin: 30px 0;
+            border: none;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, #3498db, transparent);
+        }
+    </style>
+</head>
+<body>
+
+<div class="hero">
+    <h1><i class="fas fa-chart-line"></i> Customer Personality Analysis</h1>
+    <p>Segmentação de Clientes com Técnicas Avançadas de Machine Learning e Análise Multivariada</p>
+    <div class="hero-badges">
+        <span class="badge"><i class="fab fa-r-project"></i> R 4.0+</span>
+        <span class="badge"><i class="fas fa-database"></i> 2.016 Clientes</span>
+        <span class="badge"><i class="fas fa-chart-pie"></i> 3 Clusters</span>
+        <span class="badge"><i class="fas fa-check-circle"></i> 97% Confiabilidade</span>
+    </div>
+</div>
+
+<div class="container">
+    
+    <!-- Seção 1: Introdução -->
+    <div class="card animate">
+        <div class="card-header">
+            <i class="fas fa-info-circle"></i> Sobre o Projeto
+        </div>
+        <div class="card-body">
+            <div style="display: flex; gap: 30px; flex-wrap: wrap;">
+                <div style="flex: 2;">
+                    <p style="font-size: 1.05rem; margin-bottom: 15px;">
+                        Este projeto apresenta uma análise abrangente de <strong>segmentação de clientes</strong> utilizando técnicas avançadas de análise multivariada e machine learning. 
+                        O objetivo principal é identificar grupos de clientes com perfis de compra semelhantes, permitindo o desenvolvimento de estratégias de marketing mais eficientes e direcionadas.
+                    </p>
+                    <div style="background: #f0f4f8; border-radius: 12px; padding: 15px; margin-top: 20px;">
+                        <h4><i class="fas fa-chart-simple"></i> Metodologias Utilizadas</h4>
+                        <div class="grid-4" style="margin-top: 15px;">
+                            <div><i class="fas fa-chart-line" style="color: #3498db;"></i> Análise Fatorial (PCA)</div>
+                            <div><i class="fas fa-shapes" style="color: #e74c3c;"></i> K-means Clustering</div>
+                            <div><i class="fas fa-dot-circle" style="color: #f39c12;"></i> DBSCAN</div>
+                            <div><i class="fas fa-sitemap" style="color: #2ecc71;"></i> HDBSCAN</div>
+                        </div>
+                    </div>
+                </div>
+                <div style="flex: 1; background: linear-gradient(135deg, #667eea, #764ba2); border-radius: 15px; padding: 20px; color: white; text-align: center;">
+                    <i class="fas fa-database" style="font-size: 2.5rem;"></i>
+                    <div style="font-size: 2rem; font-weight: 800; margin: 10px 0;">2.016</div>
+                    <div>Clientes Analisados</div>
+                    <hr style="background: rgba(255,255,255,0.3); margin: 15px 0;">
+                    <div style="font-size: 1.8rem; font-weight: 800;">29</div>
+                    <div>Variáveis Estudadas</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Seção 2: KPIs Principais -->
+    <div class="grid-4 animate">
+        <div class="kpi-card">
+            <i class="fas fa-users" style="font-size: 2rem;"></i>
+            <div class="kpi-value">3</div>
+            <div class="kpi-label">Segmentos Identificados</div>
+        </div>
+        <div class="kpi-card">
+            <i class="fas fa-chart-pie" style="font-size: 2rem;"></i>
+            <div class="kpi-value">51.6%</div>
+            <div class="kpi-label">Variância Explicada (PCA)</div>
+        </div>
+        <div class="kpi-card">
+            <i class="fas fa-star" style="font-size: 2rem;"></i>
+            <div class="kpi-value">0.87</div>
+            <div class="kpi-label">Adjusted Rand Index</div>
+        </div>
+        <div class="kpi-card">
+            <i class="fas fa-trophy" style="font-size: 2rem;"></i>
+            <div class="kpi-value">32%</div>
+            <div class="kpi-label">Cluster Premium</div>
+        </div>
+    </div>
+    
+    <!-- Seção 3: Perfis dos Clientes -->
+    <div class="card animate">
+        <div class="card-header">
+            <i class="fas fa-user-tag"></i> Perfis de Clientes Identificados
+        </div>
+        <div class="card-body">
+            <div class="grid-3">
+                <!-- Cluster Premium -->
+                <div class="cluster-card cluster-premium">
+                    <div class="cluster-header">
+                        <div class="cluster-icon"><i class="fas fa-crown"></i></div>
+                        <h3>Cluster Premium</h3>
+                        <div style="font-size: 0.9rem; opacity: 0.9;">Alto Valor / Engajados</div>
+                    </div>
+                    <div class="cluster-body">
+                        <div class="cluster-stat">
+                            <span class="cluster-stat-label"><i class="fas fa-chart-line"></i> Participação</span>
+                            <span class="cluster-stat-value">32% da base</span>
+                        </div>
+                        <div class="cluster-stat">
+                            <span class="cluster-stat-label"><i class="fas fa-coins"></i> Renda Média</span>
+                            <span class="cluster-stat-value">R$ 80.000+</span>
+                        </div>
+                        <div class="cluster-stat">
+                            <span class="cluster-stat-label"><i class="fas fa-calendar-alt"></i> Idade Média</span>
+                            <span class="cluster-stat-value">45 anos</span>
+                        </div>
+                        <div class="cluster-stat">
+                            <span class="cluster-stat-label"><i class="fas fa-wine-bottle"></i> Gastos Vinhos</span>
+                            <span class="cluster-stat-value">↑↑↑ (Alto)</span>
+                        </div>
+                        <div class="cluster-stat">
+                            <span class="cluster-stat-label"><i class="fas fa-store"></i> Canais</span>
+                            <span class="cluster-stat-value">Todos os canais</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Cluster Moderado -->
+                <div class="cluster-card cluster-moderado">
+                    <div class="cluster-header">
+                        <div class="cluster-icon"><i class="fas fa-hand-peace"></i></div>
+                        <h3>Cluster Moderado</h3>
+                        <div style="font-size: 0.9rem; opacity: 0.9;">Consumo Equilibrado</div>
+                    </div>
+                    <div class="cluster-body">
+                        <div class="cluster-stat">
+                            <span class="cluster-stat-label"><i class="fas fa-chart-line"></i> Participação</span>
+                            <span class="cluster-stat-value">38% da base</span>
+                        </div>
+                        <div class="cluster-stat">
+                            <span class="cluster-stat-label"><i class="fas fa-coins"></i> Renda Média</span>
+                            <span class="cluster-stat-value">R$ 45-55k</span>
+                        </div>
+                        <div class="cluster-stat">
+                            <span class="cluster-stat-label"><i class="fas fa-calendar-alt"></i> Idade Média</span>
+                            <span class="cluster-stat-value">48 anos</span>
+                        </div>
+                        <div class="cluster-stat">
+                            <span class="cluster-stat-label"><i class="fas fa-wine-bottle"></i> Gastos Vinhos</span>
+                            <span class="cluster-stat-value">↑ (Moderado)</span>
+                        </div>
+                        <div class="cluster-stat">
+                            <span class="cluster-stat-label"><i class="fas fa-store"></i> Canais</span>
+                            <span class="cluster-stat-value">Loja Física + Web</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Cluster Econômico -->
+                <div class="cluster-card cluster-economico">
+                    <div class="cluster-header">
+                        <div class="cluster-icon"><i class="fas fa-piggy-bank"></i></div>
+                        <h3>Cluster Econômico</h3>
+                        <div style="font-size: 0.9rem; opacity: 0.9;">Baixo Consumo</div>
+                    </div>
+                    <div class="cluster-body">
+                        <div class="cluster-stat">
+                            <span class="cluster-stat-label"><i class="fas fa-chart-line"></i> Participação</span>
+                            <span class="cluster-stat-value">30% da base</span>
+                        </div>
+                        <div class="cluster-stat">
+                            <span class="cluster-stat-label"><i class="fas fa-coins"></i> Renda Média</span>
+                            <span class="cluster-stat-value">R$ 25-35k</span>
+                        </div>
+                        <div class="cluster-stat">
+                            <span class="cluster-stat-label"><i class="fas fa-calendar-alt"></i> Idade Média</span>
+                            <span class="cluster-stat-value">41 anos</span>
+                        </div>
+                        <div class="cluster-stat">
+                            <span class="cluster-stat-label"><i class="fas fa-wine-bottle"></i> Gastos Vinhos</span>
+                            <span class="cluster-stat-value">↓ (Baixo)</span>
+                        </div>
+                        <div class="cluster-stat">
+                            <span class="cluster-stat-label"><i class="fas fa-store"></i> Canais</span>
+                            <span class="cluster-stat-value">Loja Física (esporádico)</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Progress Bar Distribuição -->
+            <div style="margin-top: 25px;">
+                <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                    <span><span style="background: #2a5298; display: inline-block; width: 12px; height: 12px; border-radius: 2px;"></span> Premium (32%)</span>
+                    <span><span style="background: #11998e; display: inline-block; width: 12px; height: 12px; border-radius: 2px;"></span> Moderado (38%)</span>
+                    <span><span style="background: #ee0979; display: inline-block; width: 12px; height: 12px; border-radius: 2px;"></span> Econômico (30%)</span>
+                </div>
+                <div class="progress-bar-container">
+                    <div class="progress-bar premium" style="width: 32%;"></div>
+                    <div class="progress-bar moderado" style="width: 38%; background: #11998e;"></div>
+                    <div class="progress-bar economico" style="width: 30%; background: #ee0979;"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Seção 4: Matriz de Correlação -->
+    <div class="card animate">
+        <div class="card-header">
+            <i class="fas fa-chart-line"></i> Principais Correlações
+        </div>
+        <div class="card-body">
+            <div class="grid-2">
+                <div>
+                    <h4><i class="fas fa-arrow-up"></i> Correlações Positivas Fortes</h4>
+                    <table class="data-table">
+                        <thead>
+                            <tr><th>Variáveis</th><th>Correlação</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>Vinhos ↔ Carnes</td><td style="color: #27ae60; font-weight: bold;">r = 0.73</td></tr>
+                            <tr><td>Vinhos ↔ Frutas</td><td style="color: #27ae60; font-weight: bold;">r = 0.63</td></tr>
+                            <tr><td>Vinhos ↔ Doces</td><td style="color: #27ae60; font-weight: bold;">r = 0.64</td></tr>
+                            <tr><td>Renda ↔ Vinhos</td><td style="color: #27ae60;">r = 0.54</td></tr>
+                            <tr><td>Compras Loja ↔ Web</td><td style="color: #27ae60;">r = 0.51</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div>
+                    <h4><i class="fas fa-arrow-down"></i> Correlações Negativas</h4>
+                    <table class="data-table">
+                        <thead>
+                            <tr><th>Variáveis</th><th>Correlação</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>Renda ↔ Visitas Site</td><td style="color: #e74c3c; font-weight: bold;">r = -0.55</td></tr>
+                            <tr><td>Visitas Site ↔ Gastos Carnes</td><td style="color: #e74c3c; font-weight: bold;">r = -0.54</td></tr>
+                            <tr><td>Visitas Site ↔ Gastos Peixes</td><td style="color: #e74c3c;">r = -0.46</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div style="margin-top: 20px; padding: 15px; background: #f8f9fa; border-radius: 10px;">
+                <i class="fas fa-lightbulb" style="color: #f39c12;"></i>
+                <strong>Insight:</strong> Clientes com maior renda tendem a explorar menos o ambiente online (r = -0.55), preferindo canais tradicionais como loja física e catálogo.
+            </div>
+        </div>
+    </div>
+    
+    <!-- Seção 5: Análise Fatorial PCA -->
+    <div class="card animate">
+        <div class="card-header">
+            <i class="fas fa-chart-pie"></i> Análise Fatorial - Componentes Principais
+        </div>
+        <div class="card-body">
+            <div class="grid-2">
+                <div>
+                    <h4>Variância Explicada</h4>
+                    <table class="data-table">
+                        <thead>
+                            <tr><th>Componente</th><th>Autovalor</th><th>Variância %</th><th>Acumulada %</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>PC1</td><td>5.63</td><td>40.18%</td><td>40.18%</td></tr>
+                            <tr><td>PC2</td><td>1.59</td><td>11.39%</td><td>51.57%</td></tr>
+                            <tr><td>PC3</td><td>1.12</td><td>8.02%</td><td>59.59%</td></tr>
+                            <tr><td>PC4</td><td>0.96</td><td>6.86%</td><td>66.45%</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div>
+                    <h4>Interpretação dos Fatores</h4>
+                    <div style="margin-top: 15px;">
+                        <div style="margin-bottom: 20px;">
+                            <strong><i class="fas fa-chart-line" style="color: #3498db;"></i> PC1 - Consumo Geral (40.2%)</strong>
+                            <p style="font-size: 0.9rem; margin-top: 5px;">Relacionado a renda, gastos em vinhos, carnes, frutas e compras em loja.</p>
+                        </div>
+                        <div>
+                            <strong><i class="fas fa-laptop" style="color: #e74c3c;"></i> PC2 - Comportamento Digital (11.4%)</strong>
+                            <p style="font-size: 0.9rem; margin-top: 5px;">Associado a compras com desconto, compras pela web e visitas ao site.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Seção 6: Comparação de Métodos -->
+    <div class="card animate">
+        <div class="card-header">
+            <i class="fas fa-chart-simple"></i> Comparação de Métodos de Clusterização
+        </div>
+        <div class="card-body">
+            <div class="metric-comparison">
+                <div class="metric-item best">
+                    <div class="metric-value">0.246</div>
+                    <div class="metric-label">Silhueta (K-means)</div>
+                </div>
+                <div class="metric-item">
+                    <div class="metric-value">-0.109</div>
+                    <div class="metric-label">Silhueta (DBSCAN)</div>
+                </div>
+                <div class="metric-item">
+                    <div class="metric-value">-0.090</div>
+                    <div class="metric-label">Silhueta (HDBSCAN)</div>
+                </div>
+            </div>
+            
+            <hr>
+            
+            <div class="grid-3" style="margin-top: 20px;">
+                <div>
+                    <h4><i class="fas fa-chart-bar"></i> Calinski-Harabasz</h4>
+                    <div style="font-size: 1.5rem; font-weight: bold; color: #2c3e50;">8,376.88</div>
+                    <div class="tooltip-custom" data-tooltip="Maior é melhor">DBSCAN (Melhor)</div>
+                </div>
+                <div>
+                    <h4><i class="fas fa-layer-group"></i> Índice de Dunn</h4>
+                    <div style="font-size: 1.5rem; font-weight: bold; color: #2c3e50;">0.171</div>
+                    <div class="tooltip-custom" data-tooltip="Maior é melhor">HDBSCAN (Melhor)</div>
+                </div>
+                <div>
+                    <h4><i class="fas fa-eye"></i> Interpretabilidade</h4>
+                    <div style="font-size: 1.5rem; font-weight: bold; color: #2c3e50;">⭐⭐⭐⭐⭐</div>
+                    <div>K-means (Melhor)</div>
+                </div>
+            </div>
+            
+            <div style="margin-top: 20px; padding: 15px; background: #e8f4f8; border-radius: 10px;">
+                <i class="fas fa-chart-line" style="color: #3498db;"></i>
+                <strong>Conclusão da Comparação:</strong> Apesar das métricas quantitativas favorecerem DBSCAN e HDBSCAN, o <strong>K-means</strong> demonstrou superioridade na <strong>interpretabilidade prática</strong> e separação visual dos clusters, sendo o método escolhido para a segmentação final.
+            </div>
+        </div>
+    </div>
+    
+    <!-- Seção 7: Recomendações Estratégicas -->
+    <div class="card animate">
+        <div class="card-header">
+            <i class="fas fa-bullhorn"></i> Recomendações por Cluster
+        </div>
+        <div class="card-body">
+            <div class="grid-3">
+                <div class="recommendation-card premium">
+                    <div class="recommendation-title"><i class="fas fa-crown"></i> Cluster Premium - Fidelização</div>
+                    <ul class="recommendation-list">
+                        <li>Programa de vantagens exclusivo</li>
+                        <li>Eventos de degustação de vinhos premium</li>
+                        <li>Atendimento personalizado com consultor de compras</li>
+                        <li>Ofertas de produtos complementares (joias + vinhos)</li>
+                        <li>Clube de assinatura com produtos selecionados</li>
+                    </ul>
+                </div>
+                <div class="recommendation-card moderado">
+                    <div class="recommendation-title"><i class="fas fa-hand-peace"></i> Cluster Moderado - Upselling</div>
+                    <ul class="recommendation-list">
+                        <li>Ofertas de combos (vinho + carnes com desconto)</li>
+                        <li>Programa de pontos com benefícios progressivos</li>
+                        <li>Newsletter com dicas de harmonização</li>
+                        <li>Convites para eventos seletivos</li>
+                        <li>Cross-selling com produtos complementares</li>
+                    </ul>
+                </div>
+                <div class="recommendation-card economico">
+                    <div class="recommendation-title"><i class="fas fa-piggy-bank"></i> Cluster Econômico - Ativação</div>
+                    <ul class="recommendation-list">
+                        <li>Cupons de desconto para primeira compra de vinho</li>
+                        <li>Ofertas relâmpago em categorias específicas</li>
+                        <li>Conteúdo educativo sobre produtos</li>
+                        <li>Programa de indicação com benefícios</li>
+                        <li>Frete grátis na primeira compra</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Seção 8: Próximos Passos -->
+    <div class="card animate">
+        <div class="card-header">
+            <i class="fas fa-road"></i> Roadmap
+        </div>
+        <div class="card-body">
+            <div class="grid-3">
+                <div>
+                    <div style="background: #e8f4f8; border-radius: 10px; padding: 15px; text-align: center;">
+                        <i class="fas fa-bullhorn" style="font-size: 2rem; color: #3498db;"></i>
+                        <h4 style="margin: 10px 0;">Curto Prazo</h4>
+                        <ul style="text-align: left; padding-left: 20px;">
+                            <li>Implementar campanhas piloto</li>
+                            <li>Monitorar métricas de conversão</li>
+                            <li>Refinar modelo com novos dados</li>
+                        </ul>
+                    </div>
+                </div>
+                <div>
+                    <div style="background: #fef9e6; border-radius: 10px; padding: 15px; text-align: center;">
+                        <i class="fas fa-chart-line" style="font-size: 2rem; color: #f39c12;"></i>
+                        <h4 style="margin: 10px 0;">Médio Prazo</h4>
+                        <ul style="text-align: left; padding-left: 20px;">
+                            <li>Modelo preditivo de churn</li>
+                            <li>Dashboard interativo Shiny</li>
+                            <li>Integração com CRM</li>
+                        </ul>
+                    </div>
+                </div>
+                <div>
+                    <div style="background: #e8f5e9; border-radius: 10px; padding: 15px; text-align: center;">
+                        <i class="fas fa-rocket" style="font-size: 2rem; color: #2ecc71;"></i>
+                        <h4 style="margin: 10px 0;">Longo Prazo</h4>
+                        <ul style="text-align: left; padding-left: 20px;">
+                            <li>Análise cross-canal</li>
+                            <li>Sistema de recomendação real-time</li>
+                            <li>Modelo de Lifetime Value (LTV)</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+  
+<!-- Footer -->
+<div class="footer">
+    <p><i class="fas fa-chart-line"></i> Customer Personality Analysis - Segmentação de Clientes com Técnicas Multivariadas</p>
+    <p style="margin-top: 15px; font-size: 0.8rem; opacity: 0.7;">
+        Desenvolvido com em R e Shiny
+    </p>
+    <p style="margin-top: 10px; font-size: 0.7rem; opacity: 0.5;">
+        © 2024 - Todos os dados são fictícios e utilizados apenas para fins acadêmicos
+    </p>
+</div>
+
+<!-- Animação de entrada -->
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const elements = document.querySelectorAll('.animate');
+        elements.forEach((el, index) => {
+            el.style.animationDelay = `${index * 0.1}s`;
+        });
+    });
+</script>
+
+</body>
+</html>
